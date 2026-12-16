@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: forge-links
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: forge-links
+      - uses: actions/checkout@v4
+        with:
+          repository: EOHyperSphere/eopf4ai
+          path: eopf4ai
+      - uses: prefix-dev/setup-pixi@v0.9.0
+      - run: pixi install
+      - run: pixi run checks
+      - run: pixi run tests
+      - run: pixi run -e doc docs

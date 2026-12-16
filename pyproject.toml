@@ -1,0 +1,102 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "forge-links"
+version = "0.1.0.dev0"
+description = "Draft EO HyperSphere translation processors"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "aiohttp>=3.9,<4",
+  "numpy>=1.26",
+  "zarr>=3,<4",
+  "xarray>=2025.1",
+  "dask[array]",
+  "pystac-client>=0.8,<1",
+  "pyproj>=3.7,<4",
+  "eopf4ai-editable>=0.1.0.dev0",
+  "procodile>=0.4,<0.5",
+  "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-cov>=5"]
+doc = ["zensical>=0.1.6"]
+
+[project.scripts]
+forge-links = "forge_links.cli:cli"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+python = ">=3.13,<3.14"
+pip = "*"
+aiohttp = ">=3.9,<4"
+numpy = ">=1.26"
+zarr = ">=3,<4"
+xarray = ">=2025.1"
+dask = "*"
+pystac-client = ">=0.8,<1"
+pyproj = ">=3.7,<4"
+procodile = ">=0.4,<0.5"
+pydantic = ">=2,<3"
+pytest = ">=8"
+pytest-cov = ">=5"
+ruff = ">=0.11,<1"
+mypy = ">=1.15,<2"
+black = ">=25,<27"
+isort = ">=6,<8"
+
+[tool.pixi.pypi-dependencies]
+forge-links = { path = ".", editable = true }
+eopf4ai-editable = { path = "../eopf4ai", editable = true }
+
+[tool.pixi.feature.dev.dependencies]
+isort = "*"
+mypy = "*"
+pixi-pycharm = "*"
+pytest = "*"
+ruff = "*"
+ipykernel = "*"
+ipywidgets = "*"
+jupyterlab = "*"
+matplotlib = "*"
+
+[tool.pixi.environments]
+dev = { features = ["dev"], solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+doc = { features = ["doc"], solve-group = "default" }
+all = { features = ["test", "doc"], solve-group = "default" }
+
+[tool.pixi.tasks]
+tests = "python -m pytest -q tests"
+test = { depends-on = ["tests"] }
+coverage = "python -m pytest --cov=forge_links --cov-report=term-missing tests"
+lint = "ruff check src tests"
+type-check = "mypy --ignore-missing-imports --disallow-untyped-defs src/forge_links"
+checks = { depends-on = ["lint", "type-check", "format-check"] }
+format-check = "isort --check-only src tests && black --check src tests"
+format = "isort src tests && black src tests"
+
+[tool.pixi.feature.doc.tasks]
+docs = "zensical build --clean"
+docs-serve = "zensical serve"
+
+[tool.ruff]
+line-length = 89
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E4", "E5", "E7", "E9", "F"]
+
+
+[tool.black]
+line-length = 89
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line_length = 89
