@@ -24,7 +24,7 @@ The intended workflow has three steps.
 
 | Component | Responsibility |
 | --- | --- |
-| Processors | Define inputs and outputs, register each process with Procodile and run the processing steps in order. |
+| Processors | Define inputs and outputs, register each process with [Procodile](https://eo-tools.github.io/eozilla/procodile/) and run the processing steps in order. |
 | Processing functions | Access source data, prepare observations and write the result. |
 | The `eopf4ai` package | Supply the profile and grid definitions and create the empty Zarr store. |
 
