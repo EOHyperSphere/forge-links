@@ -26,4 +26,4 @@ The prototype supports regional UTM grids. Support for the global HEALPix
 grid is a future goal.
 
 See [Architecture and design](design.md) for the processing steps and the
-[roadmap](roadmap.md#additional-processors) for potential data sources.
+[roadmap](roadmap.md#additional-processors) for future implementation steps.
