@@ -9,7 +9,7 @@ or time periods.
 
 ![Forge prepares training samples in advance. Forge-LINKS aims to supply data on demand in the same EOPF4AI format.](images/forge-data-paths.svg)
 
-**Forge** provides training samples in advance. **Forge-LINKS** is designed
+**Forge** provides static training samples. **Forge-LINKS** is designed
 to prepare only the requested observations from the same sources. This
 avoids converting the entire archive in advance.
 
