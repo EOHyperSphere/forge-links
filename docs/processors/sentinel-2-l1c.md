@@ -53,7 +53,7 @@ Save the following request as `request.json`. The processor searches the
 - `datetime` gives the start and end of the search interval.
 
 The search requires an internet connection. **The processor writes whole
-tiles** even for a small bounding box. Start with a short time interval
+tiles** for now even for a small bounding box. Start with a short time interval
 to limit memory use, disk space and processing time.
 
 All selected tiles must align with the 10 m grid of the requested UTM
