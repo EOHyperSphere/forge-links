@@ -1,7 +1,7 @@
 [project]
 site_url = "https://EOHyperSphere.github.io/forge-links/"
 site_name = "Forge-LINKS"
-site_description = "Draft EO HyperSphere translation processors"
+site_description = "Forge-LINKS documentation for preparing Earth observation data on demand in the EOPF4AI format."
 site_author = "EO-Hypersphere consortium"
 
 copyright = "Copyright &copy; 2026 EO-Hypersphere consortium"
@@ -12,8 +12,11 @@ edit_uri = "edit/main/docs/"
 
 nav = [
   { "Overview" = "index.md" },
-  { "Sentinel-2 processor" = "sentinel2.md" },
-  { "Design and source review" = "design.md" },
+  { "Architecture and design" = "design.md" },
+  { "Processors" = [
+    { "Sentinel-2 L1C UTM cube" = "processors/sentinel-2-l1c.md" },
+  ] },
+  { "Roadmap" = "roadmap.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]

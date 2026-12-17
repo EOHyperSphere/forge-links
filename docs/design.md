@@ -1,43 +1,53 @@
-# Design and source review
+# Architecture and design
 
-## Scope and evidence
+Each Forge-LINKS processor handles a particular data source. It uses an
+EOPF4AI profile to organise the output in the same format as the
+corresponding Forge training data.
 
-The proposal, negotiation answers, interface baseline, statement of work, information
-day and kickoff material under `attic/inputs` establish Forge-LINKS as the on-demand
-translation layer alongside Forge and Bench. Proposal requirements R-A1-LINKS-000–020
-call for source-aware retrieval, EOPF4AI-aligned output and scalability; 060–070 add
-UTM and HEALPix, nodata, quality and consistency; 075 onward address documented
-service contracts; the connector package also needs traceability and deployment
-artifacts. The interface baseline distinguishes the translation framework
-(IF-A1-D4a) from service/API specification (IF-A1-D4b). Negotiation answers locate
-the translation framework in WP1100 for early model validation and link it to WP1400.
-These are project objectives; this prototype does not claim delivery or compliance.
+## General processing workflow
 
-The sibling `eopf4ai` draft supplies the profile, UTM grid and store creator. It
-requires one time index per source tile, separate band arrays, 10 m pixel-centre
-coordinates, Zarr v3 and encoded reflectance. The notebook instead experiments with
-L2A, a conceptual grid, four bands in one array and a shared time index. Its STAC and
-xarray access pattern is useful, but its layout and overlap semantics cannot be used
-unchanged for the L1C model. Input calibration,
-coverage semantics, versioning and spatial edge behaviour remain open.
+A request specifies an area and a time period. The processor selects
+matching observations and arranges them in a data cube.
 
-## Boundaries
+![A processor selects source data based on the request and uses the EOPF4AI profile to organise the output cube.](images/processing-workflow.svg)
 
-Reusable processing operations live under `src/forge_links/ops/`. Product-specific
-Procodile definitions live under `src/forge_links/processors/`, with one module per
-product, following the CAMS backend layout. The initial workflow has a single step.
-The L1C request and result use serializable Pydantic models; the processor
-orchestrates plain functions for discovery and synthetic cube creation. The current
-processor uses STAC grid metadata and generates synthetic values, not imagery. The processor uses EOPF4AI's own store
-creator instead of duplicating its model. The `forge_links.processors.sentinel2_l1c:registry` Procodile adapter publishes a typed process
-description and logs tile progress during processing. Its
-result contains a local path; remote result access and service error mapping need
-design. Wraptile service deployment and EOAP packaging remain future work; the
-registry alone does not establish OGC conformance.
+The intended workflow has three steps.
 
-Next decisions include per-source calibration and nodata rules, verification of
-lower-resolution band resampling, quality and masks, cross-zone reprojection and clipping, model versioning,
-output completeness, provenance, source licence, bounded requests, scalable shard
-writes and concurrency. The target model also needs confirmation for UTM boundaries,
-and coordinates. HEALPix, Forge/Bench equivalence checks, full
-metadata, API/deployment artifacts, integration and performance tests are future work.
+1. **Find the data.** Identify source products that cover the requested
+   area and time period.
+2. **Prepare the observations.** Read the measurements and place them on
+   the target grid. Keep track of missing values and quality flags.
+3. **Write the cube.** Store the values with their coordinates, observation
+   times and a record of the source products and transformations.
+
+## Components and responsibilities
+
+| Component | Responsibility |
+| --- | --- |
+| Processors | Define inputs and outputs, register each process with Procodile and run the processing steps in order. |
+| Processing functions | Access source data, prepare observations and write the result. |
+| The `eopf4ai` package | Supply the profile and grid definitions and create the empty Zarr store. |
+
+## Integration with EOPF4AI
+
+A data cube groups observations by location and time. The EOPF4AI profile
+defines which variables the cube contains, what their values mean and how
+to store them. Forge-LINKS uses these definitions when it fills the cube.
+
+For example, zero can be a valid measurement. The profile defines how to
+mark missing data so that software can distinguish it from a measured zero.
+
+The goal is for the same reader to open a prepared Forge dataset and an
+on-demand cube for the same product. The [roadmap](roadmap.md#compare-with-forge-and-bench)
+describes how to check this.
+
+## Remote processing
+
+Processing currently runs locally and returns a file path. Access to the
+result requires access to the same filesystem.
+
+A future [service interface](roadmap.md#provide-a-service-interface)
+would let clients submit jobs, check their status and retrieve the
+result remotely through OGC API – Processes.
+
+![A remote client submits a job and checks its status through OGC API – Processes. The processor reads the source data and writes an EOPF4AI cube.](images/proposed-service.svg)

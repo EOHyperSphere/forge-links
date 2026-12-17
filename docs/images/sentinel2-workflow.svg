@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
+  <title id="title">How the current Sentinel-2 processor builds a cube</title>
+  <desc id="desc">Search the catalogue, locate tile pixels on the UTM grid and write synthetic values to a local Zarr cube.</desc>
+  <defs>
+    <g id="layer" stroke="#106d62" stroke-linejoin="round">
+      <path d="M-50 0 0 23 50 0V6L0 29-50 6Z" fill="#94d5c9" stroke-width="1.5"/>
+      <path d="M-50 0 0-23 50 0 0 23Z" fill="#e2f5ef" stroke-width="1.5"/>
+      <path d="M-25-11.5 25 11.5M-25 11.5 25-11.5" fill="none"/>
+    </g>
+  </defs>
+  <rect width="640" height="180" rx="14" fill="#f3f7fa"/>
+  <g stroke="#597787" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M186 66H239M231 58 239 66 231 74M401 66H454M446 58 454 66 446 74"/>
+  </g>
+  <!-- The dashed search area intersects two complete tiles. -->
+  <g transform="translate(52 30)">
+    <rect width="108" height="72" rx="3" fill="white"/>
+    <path d="M0 0H72V36H0Z" fill="#c6dfef"/>
+    <path d="M36 0V72M72 0V72M0 36H108" stroke="#87a9bf" fill="none"/>
+    <rect width="108" height="72" rx="3" stroke="#285879" stroke-width="2" fill="none"/>
+    <rect x="24" y="9" width="37" height="19" fill="#fff" stroke="#285879" stroke-width="2" stroke-dasharray="4 3"/>
+  </g>
+  <!-- Centres of the 10 m pixels. -->
+  <g transform="translate(272 30)">
+    <rect width="96" height="72" rx="3" fill="#fff" stroke="#285879" stroke-width="2"/>
+    <path d="M24 0V72M48 0V72M72 0V72M0 24H96M0 48H96" stroke="#87a9bf" fill="none"/>
+    <g id="row" fill="#187e71">
+      <circle cx="12" cy="12" r="3"/><circle cx="36" cy="12" r="3"/>
+      <circle cx="60" cy="12" r="3"/><circle cx="84" cy="12" r="3"/>
+    </g>
+    <use href="#row" y="24"/><use href="#row" y="48"/>
+  </g>
+  <use href="#layer" x="534" y="79"/>
+  <use href="#layer" x="534" y="63"/>
+  <use href="#layer" x="534" y="47"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18384d" font-size="19" font-weight="bold">
+    <text x="106" y="134">Find tiles</text>
+    <text x="320" y="134">Locate pixels</text>
+    <text x="534" y="134">Write the cube</text>
+    <g font-size="18" font-weight="normal" fill="#385469">
+      <text x="106" y="157">STAC search</text>
+      <text x="320" y="157">10 m UTM grid</text>
+      <text x="534" y="157">Synthetic values</text>
+    </g>
+  </g>
+</svg>

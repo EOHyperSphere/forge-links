@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 205" role="img" aria-labelledby="title desc">
+  <title id="title">Six Sentinel-2 items, six entries on the time axis</title>
+  <desc id="desc">Six tiles have three distinct acquisition times. Four tiles share the time 10:33:49 on 14 December. Each has a separate entry on the time axis.</desc>
+  <defs>
+    <g id="tile" stroke="currentColor" fill="none">
+      <rect x="-19" y="0" width="38" height="38" rx="3" stroke-width="2" fill="white"/>
+      <path d="M-19 19H19M0 0V38" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <rect width="640" height="205" rx="14" fill="#f3f7fa"/>
+  <rect x="133" y="12" width="374" height="147" rx="10" fill="#daf1eb"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-size="19" fill="#18384d">
+    <g font-weight="bold">
+      <text x="76" y="38">12 Dec</text>
+      <text x="320" y="38" fill="#086758">14 Dec</text>
+      <text x="564" y="38">14 Dec</text>
+    </g>
+    <text x="76" y="61">10:44:41</text>
+    <text x="320" y="61" fill="#086758">10:33:49</text>
+    <text x="564" y="61">10:43:41</text>
+    <g color="#285879">
+      <use href="#tile" x="76" y="77"/>
+      <use href="#tile" x="564" y="77"/>
+    </g>
+    <g color="#107669">
+      <use href="#tile" x="182" y="77"/>
+      <use href="#tile" x="274" y="77"/>
+      <use href="#tile" x="366" y="77"/>
+      <use href="#tile" x="458" y="77"/>
+    </g>
+    <g font-family="monospace" font-size="18">
+      <text x="76" y="142">32UNE</text>
+      <text x="182" y="142">32UND</text>
+      <text x="274" y="142">32UNE</text>
+      <text x="366" y="142">32UPD</text>
+      <text x="458" y="142">32UPE</text>
+      <text x="564" y="142">32UNE</text>
+    </g>
+    <path d="M26 174H612M604 167 612 174 604 181" fill="none" stroke="#597787" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M76 168v12M182 168v12M274 168v12M366 168v12M458 168v12M564 168v12" stroke="#597787" stroke-width="2"/>
+    <text x="320" y="197" fill="#385469" font-size="18">Time axis · one entry per tile</text>
+  </g>
+</svg>

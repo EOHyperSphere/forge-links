@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 202" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to prepare data in the same format</title>
+  <desc id="desc">Forge prepares training samples in advance. Forge-LINKS aims to prepare requested data from the same sources on demand. Both use the EOPF4AI format.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 7 4 0 8Z" fill="#597787"/>
+    </marker>
+  </defs>
+  <rect width="640" height="202" rx="14" fill="#f3f7fa"/>
+  <g stroke="#597787" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M112 79H140Q150 79 150 69V66Q150 56 160 56H196"/>
+    <path d="M112 91H140Q150 91 150 101V136Q150 146 160 146H196"/>
+    <path d="M440 56H476Q486 56 486 66V69Q486 79 496 79H524"/>
+    <path d="M440 146H476Q486 146 486 136V101Q486 91 496 91H524"/>
+  </g>
+  <g stroke="#285879" stroke-width="2" stroke-linejoin="round">
+    <path fill="#dbeaf6" d="M44 62v44a27 9 0 0 0 54 0V62"/>
+    <ellipse cx="71" cy="62" rx="27" ry="9" fill="#fff"/>
+    <path d="M44 77a27 9 0 0 0 54 0M44 92a27 9 0 0 0 54 0" fill="none"/>
+    <path d="M566 51 595 67V99L566 115 537 99V67Z" fill="#daeee9" stroke="#14685f"/>
+    <path d="M566 83 595 67V99L566 115Z" fill="#92d3c7" stroke="#14685f"/>
+    <path d="M537 67 566 51 595 67 566 83Z" fill="#fff" stroke="#14685f"/>
+  </g>
+  <rect x="202" y="20" width="236" height="72" rx="10" fill="#fff" stroke="#b3cde0" stroke-width="1.5"/>
+  <rect x="202" y="110" width="236" height="72" rx="10" fill="#e0f4ef" stroke="#288677" stroke-width="1.5"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#18384d" font-size="19" font-weight="bold">
+    <text x="71" y="145">EO archive</text>
+    <text x="566" y="145">EOPF4AI</text>
+    <text x="320" y="51">Forge</text>
+    <text x="320" y="141" fill="#086758">Forge-LINKS</text>
+    <g font-size="18" font-weight="normal" fill="#385469">
+      <text x="320" y="74">Selected training data</text>
+      <text x="320" y="164">Data on demand</text>
+      <text x="566" y="167">Shared format</text>
+    </g>
+  </g>
+</svg>
