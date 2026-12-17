@@ -104,7 +104,14 @@ contain partial data. Use a new output path when retrying.
 
 ## Python and Procodile
 
-In Python, use `search_items` and `write_cube` from
-`forge_links.ops.sentinel2_l1c` to search for tiles and create a cube.
+In Python, run the processor with `sentinel2_l1c.run(inputs=request)`, as shown
+in the `examples/sentinel2_l1c_utm_cube.ipynb` notebook. Import
+`sentinel2_l1c` and `Sentinel2Inputs` from
+`forge_links.processors.sentinel2_l1c` to create the request and run it.
+
+If the processor finds no tiles, use the helper function `search_items` from
+`forge_links.ops.sentinel2_l1c` to explore the available tiles and adjust the
+search. 
+
 For Eozilla Procodile, the process is available through the registry
 `forge_links.processors.sentinel2_l1c:registry`.
