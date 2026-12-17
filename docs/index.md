@@ -14,7 +14,6 @@ to prepare only the requested observations from the same sources. This
 avoids converting the entire archive in advance.
 
 Both use **EOPF4AI** to define the grid, variables and metadata.
-**Bench** provides datasets and tasks for evaluating models.
 
 ## Current prototype
 
