@@ -2,19 +2,21 @@
 
 This experimental processor creates a local EOPF4AI data cube with 13 bands
 in Zarr v3 format. It reads tile metadata from the
-[EOPF Sample Service](https://stac.core.eopf.eodc.eu) and uses **synthetic
-pixel values**. The cube contains no satellite measurements.
+[EOPF Sample Service](https://stac.core.eopf.eodc.eu).
+
+> **Note:** So far, the processor writes only synthetic pixel values, not
+> satellite measurements. The next iteration will implement access to the
+> actual EOPF Zarr Sample data.
 
 ## How the processor works
 
-![The processor finds tiles in STAC, locates their pixels on the UTM grid and writes synthetic values to a cube.](../images/sentinel2-workflow.svg)
+![The processor finds tiles in STAC, locates their pixels on the UTM grid and writes them to a cube.](../images/sentinel2-workflow.svg)
 
 1. **Find tiles.** Search the STAC catalogue for Sentinel-2 tiles that
    intersect the requested area during the selected period.
 2. **Locate pixels.** Use each tile's metadata to place its pixels on the
    10 m grid of the selected UTM zone.
-3. **Write the cube.** Fill each band with a constant value and write the
-   tiles to a local Zarr store.
+3. **Write the cube.** Write the tile bands to a local Zarr store.
 
 The cube can be used to check tile placement and band layout. It contains
 no pixel masks or quality layers.

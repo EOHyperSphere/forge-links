@@ -1,5 +1,8 @@
 # Forge-LINKS
 
+> **Note:** This repository is under active development. Its interfaces and
+> functionality may change.
+
 Forge-LINKS aims to prepare Earth observation data on demand for a selected
 area and time period. The output follows the same format as the training
 data provided by Forge, so models can use observations from new regions

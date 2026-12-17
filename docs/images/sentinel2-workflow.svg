@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
   <title id="title">How the current Sentinel-2 processor builds a cube</title>
-  <desc id="desc">Search the catalogue, locate tile pixels on the UTM grid and write synthetic values to a local Zarr cube.</desc>
+  <desc id="desc">Search the catalogue, locate tile pixels on the UTM grid and write tile bands to a local Zarr cube.</desc>
   <defs>
     <g id="layer" stroke="#106d62" stroke-linejoin="round">
       <path d="M-50 0 0 23 50 0V6L0 29-50 6Z" fill="#94d5c9" stroke-width="1.5"/>
@@ -40,7 +40,7 @@
     <g font-size="18" font-weight="normal" fill="#385469">
       <text x="106" y="157">STAC search</text>
       <text x="320" y="157">10 m UTM grid</text>
-      <text x="534" y="157">Synthetic values</text>
+      <text x="534" y="157">Band arrays</text>
     </g>
   </g>
 </svg>
