@@ -138,6 +138,7 @@ def write_cube(
         [timestamp for timestamp, _ in timed_items], dtype="datetime64[ns]"
     )
     items = [item for _, item in timed_items]
+    Path(output).mkdir(parents=True, exist_ok=False)
     create_zarr_store(output, "sen2l1c", utm_zone, time_axis=times)
     root = zarr.open_group(output, mode="r+")
     root.attrs.update(
