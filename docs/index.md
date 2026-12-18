@@ -8,6 +8,10 @@ area and time period. The output follows the same format as the training
 data provided by Forge, so models can use observations from new regions
 or time periods.
 
+This documentation presents the intended architecture, an experimental
+processor and the work planned to develop Forge-LINKS into an operational
+translation layer.
+
 ## Training data and on-demand observations
 
 ![Forge prepares training samples in advance. Forge-LINKS aims to supply data on demand in the same EOPF4AI format.](images/forge-data-paths.svg)
@@ -28,5 +32,6 @@ without reading satellite imagery.
 The prototype supports regional UTM grids. Support for the global HEALPix
 grid is a future goal.
 
-See [Architecture and design](design.md) for the processing steps and the
-[roadmap](roadmap.md#additional-processors) for future implementation steps.
+See [Architecture and design](design.md) for the full connector and service
+concept, the [processor guide](processors/sentinel-2-l1c.md) for the example
+in action, and the [roadmap](roadmap.md) for next steps.
