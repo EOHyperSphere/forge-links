@@ -86,11 +86,11 @@ def synthetic_tile(item: pystac.Item) -> xr.Dataset:
             filters=(),
             shards=(11264, 11264),
             serializer=BytesCodec(endian="little"),
-            fill_value=np.int16(0),
+            fill_value=np.uint16(0),
             _FillValue=0,
             scale_factor=0.0001,
             add_offset=-0.1,
-            dtype=np.dtype("<i2"),
+            dtype=np.dtype("<u2"),
         )
     return dataset
 

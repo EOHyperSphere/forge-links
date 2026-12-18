@@ -70,7 +70,7 @@ def test_two_tiles_same_time_and_encoding(tmp_path, setup_cube, monkeypatch):
     assert root["time"][0] == root["time"][1]
     assert root["b04"].shape == (2, 8, 6)
     assert root["b04"].metadata.dimension_names == ("sample_id", "x", "y")
-    assert root["b04"].dtype == np.dtype("int16")
+    assert root["b04"].dtype == np.dtype("uint16")
     np.testing.assert_array_equal(root["b04"][0, :2, :2], [[2000, 3000], [0, 4000]])
     assert root["b04"][0, 3, 3] == 0
     assert root["b04"][1, 0, 0] == 5000
@@ -83,6 +83,18 @@ def test_two_tiles_same_time_and_encoding(tmp_path, setup_cube, monkeypatch):
     assert root.attrs["forge_links:status"] == "complete"
     with pytest.raises(FileExistsError):
         s2.write_cube(output, "32N", [item("a")])
+
+
+def test_unsigned_storage_preserves_high_packed_values(
+    tmp_path, setup_cube, monkeypatch
+):
+    monkeypatch.setattr(s2, "synthetic_tile", lambda _: tile(setup_cube, value=3.9))
+    output = str(tmp_path / "cube.zarr")
+    s2.write_cube(output, "32N", [item("a")])
+    root = zarr.open_group(output, mode="r")
+    assert root["b01"][0, 0, 0] == 40000
+    with xr.open_zarr(output, consolidated=False) as decoded:
+        assert float(decoded.b01[0, 0, 0]) == pytest.approx(3.9)
 
 
 def test_unaligned_source_marks_store_incomplete(tmp_path, setup_cube, monkeypatch):
@@ -133,7 +145,7 @@ def test_synthetic_tile_uses_sample_item_projected_grid():
         assert ds[band].encoding["chunks"] == (1024, 1024)
         assert ds[band].encoding["shards"] == (11264, 11264)
         assert ds[band].encoding["preferred_chunks"] == {"y": 11264, "x": 11264}
-        assert ds[band].encoding["dtype"] == np.dtype("<i2")
+        assert ds[band].encoding["dtype"] == np.dtype("<u2")
     assert ds.b01.isel(y=0, x=0).compute().item() == pytest.approx(0.1)
     tile = s2.add_sample_coordinates(ds, item)
     assert tile.sample_id.values.tolist() == [item.id]
@@ -170,7 +182,7 @@ def test_synthetic_tile_encoding_round_trip(tmp_path):
     output = str(tmp_path / "tile.zarr")
     dataset.to_zarr(output, mode="w", zarr_format=3, consolidated=False)
     root = zarr.open_group(output, mode="r")
-    assert root["b01"].dtype == np.dtype("<i2")
+    assert root["b01"].dtype == np.dtype("<u2")
     assert root["b01"].chunks == (1024, 1024)
     assert root["b01"].shards == (11264, 11264)
     assert root["b01"][0, 0] == 2000
