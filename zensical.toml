@@ -17,6 +17,7 @@ nav = [
     { "Sentinel-2 L1C UTM cube" = "processors/sentinel-2-l1c.md" },
   ] },
   { "Roadmap" = "roadmap.md" },
+  { "Getting started" = "getting-started.md" },
 ]
 
 # extra_css = ["stylesheets/extra.css"]
@@ -46,7 +47,6 @@ features = [
   # "navigation.instant.progress",
   "navigation.path",
   # "navigation.prune",
-  "navigation.sections",
   # "navigation.tabs",
   # "navigation.tabs.sticky",
   "navigation.top",
