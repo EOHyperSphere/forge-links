@@ -3,11 +3,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import eopf4ai.store as eopf_store
 import numpy as np
 import pytest
 import xarray as xr
 import zarr
-from eopf4ai.store import create_cube_store, load_cube_profile
+from eopf4ai.store import load_cube_profile
 from pyproj import CRS
 from pystac import Item
 
@@ -17,17 +18,11 @@ import forge_links.ops.sentinel2_l1c as s2
 @pytest.fixture
 def setup_cube(monkeypatch):
     cube = load_cube_profile("sen2l1c", "32N")
-    grid = cube.grid.model_copy(update={"width": 8, "height": 8})
+    grid = cube.grid.model_copy(update={"width": 8, "height": 6})
     storage = cube.storage.model_copy(update={"chunks": (1, 4, 4), "shards": (1, 4, 4)})
     cube = cube.model_copy(update={"grid": grid, "storage": storage})
     monkeypatch.setattr(s2, "load_cube_profile", lambda *args: cube)
-    monkeypatch.setattr(
-        s2,
-        "create_zarr_store",
-        lambda path, *args, time_axis: create_cube_store(
-            path, cube, time_axis=time_axis
-        ),
-    )
+    monkeypatch.setattr(eopf_store, "load_cube_profile", lambda *args, **kwargs: cube)
     return cube
 
 
@@ -71,16 +66,35 @@ def test_two_tiles_same_time_and_encoding(tmp_path, setup_cube, monkeypatch):
     )
     assert progress == [(0, 2), (0, 2), (1, 2), (1, 2), (2, 2)]
     root = zarr.open_group(output, mode="r")
-    assert root["tile_id"][:].tolist() == ["a", "b"]
+    assert root["sample_id"][:].tolist() == ["a", "b"]
     assert root["time"][0] == root["time"][1]
-    np.testing.assert_array_equal(root["b04"][0, :2, :2], [[2000, 0], [3000, 4000]])
+    assert root["b04"].shape == (2, 8, 6)
+    assert root["b04"].metadata.dimension_names == ("sample_id", "x", "y")
+    assert root["b04"].dtype == np.dtype("uint16")
+    np.testing.assert_array_equal(root["b04"][0, :2, :2], [[2000, 3000], [0, 4000]])
     assert root["b04"][0, 3, 3] == 0
     assert root["b04"][1, 0, 0] == 5000
+    with xr.open_zarr(output, consolidated=False) as decoded:
+        assert decoded.b04.dims == ("sample_id", "x", "y")
+        assert float(decoded.b04[0, 0, 1]) == pytest.approx(0.2)
+        assert np.isnan(decoded.b04[0, 1, 0])
     for band in s2.BANDS:
         assert root[band][0, 0, 0] == 2000
     assert root.attrs["forge_links:status"] == "complete"
     with pytest.raises(FileExistsError):
         s2.write_cube(output, "32N", [item("a")])
+
+
+def test_unsigned_storage_preserves_high_packed_values(
+    tmp_path, setup_cube, monkeypatch
+):
+    monkeypatch.setattr(s2, "synthetic_tile", lambda _: tile(setup_cube, value=3.9))
+    output = str(tmp_path / "cube.zarr")
+    s2.write_cube(output, "32N", [item("a")])
+    root = zarr.open_group(output, mode="r")
+    assert root["b01"][0, 0, 0] == 40000
+    with xr.open_zarr(output, consolidated=False) as decoded:
+        assert float(decoded.b01[0, 0, 0]) == pytest.approx(3.9)
 
 
 def test_unaligned_source_marks_store_incomplete(tmp_path, setup_cube, monkeypatch):
@@ -90,7 +104,7 @@ def test_unaligned_source_marks_store_incomplete(tmp_path, setup_cube, monkeypat
         s2.write_cube(str(tmp_path / "cube.zarr"), "32N", [item("a")])
     root = zarr.open_group(str(tmp_path / "cube.zarr"), mode="r")
     assert root.attrs["forge_links:status"] == "incomplete"
-    assert root["tile_id"][0] == ""
+    assert root["sample_id"][0] == "a"
 
 
 def test_progress_cancellation_leaves_incomplete_store(
@@ -113,7 +127,7 @@ def test_progress_cancellation_leaves_incomplete_store(
         )
     root = zarr.open_group(str(tmp_path / "cube.zarr"), mode="r")
     assert root.attrs["forge_links:status"] == "incomplete"
-    assert root["tile_id"][0] == ""
+    assert root["sample_id"][0] == "a"
 
 
 def test_synthetic_tile_uses_sample_item_projected_grid():
@@ -133,8 +147,8 @@ def test_synthetic_tile_uses_sample_item_projected_grid():
         assert ds[band].encoding["preferred_chunks"] == {"y": 11264, "x": 11264}
         assert ds[band].encoding["dtype"] == np.dtype("<u2")
     assert ds.b01.isel(y=0, x=0).compute().item() == pytest.approx(0.1)
-    tile = s2.add_tile_coordinates(ds, item)
-    assert tile.tile_id.values.tolist() == [item.id]
+    tile = s2.add_sample_coordinates(ds, item)
+    assert tile.sample_id.values.tolist() == [item.id]
     assert tile.time.values[0] == s2._timestamp(item)
 
 
@@ -155,7 +169,7 @@ def test_processor_writes_synthetic_item_grid(tmp_path, setup_cube):
     output = str(tmp_path / "cube.zarr")
     s2.write_cube(output, "32N", [item])
     root = zarr.open_group(output, mode="r")
-    assert root["tile_id"][0] == item.id
+    assert root["sample_id"][0] == item.id
     assert root["b01"][0, 0, 0] == 2000
     assert root["b01"][0, 2, 2] == 0
 
@@ -255,7 +269,7 @@ def test_wrong_crs_leaves_store_incomplete(tmp_path, setup_cube, monkeypatch, ca
         s2.write_cube(output, "32N", [item("a")])
     root = zarr.open_group(output, mode="r")
     assert root.attrs["forge_links:status"] == "incomplete"
-    assert root["tile_id"][0] == ""
+    assert root["sample_id"][0] == "a"
 
 
 def test_empty_search_does_not_create_store(tmp_path, setup_cube):
@@ -263,3 +277,30 @@ def test_empty_search_does_not_create_store(tmp_path, setup_cube):
     with pytest.raises(ValueError, match="no items"):
         s2.write_cube(output, "32N", [])
     assert not Path(output).exists()
+
+
+def test_duplicate_item_ids_do_not_create_store(tmp_path, setup_cube):
+    output = str(tmp_path / "cube.zarr")
+    with pytest.raises(ValueError, match="sample_ids must be unique"):
+        s2.write_cube(output, "32N", [item("a"), item("a")])
+    assert not Path(output).exists()
+
+
+def test_output_directory_is_reserved_before_store_creation(
+    tmp_path, setup_cube, monkeypatch
+):
+    output = str(tmp_path / "new-parent" / "cube.zarr")
+    create_store = s2.create_zarr_store
+
+    def create_after_competing_writer(path, **kwargs):
+        assert Path(path).is_dir()
+        with pytest.raises(FileExistsError):
+            s2.write_cube(output, "32N", [item("b")])
+        return create_store(path, **kwargs)
+
+    monkeypatch.setattr(s2, "create_zarr_store", create_after_competing_writer)
+    monkeypatch.setattr(s2, "synthetic_tile", lambda _: tile(setup_cube))
+    s2.write_cube(output, "32N", [item("a")])
+    root = zarr.open_group(output, mode="r")
+    assert root["sample_id"][:].tolist() == ["a"]
+    assert root.attrs["forge_links:status"] == "complete"

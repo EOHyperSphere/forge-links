@@ -79,16 +79,16 @@ import zarr
 
 cube = zarr.open_group("cube.zarr", mode="r")
 print(cube.attrs["forge_links:status"])
-print(cube["tile_id"][0])
+print(cube["sample_id"][0])
 print(cube["b04"].shape)
 ```
 
 The status should be `complete`. Each band has its own array with dimensions
-`(time, y, x)`. For the red band (`b04`), the first number in the printed
+`(sample_id, x, y)`. For the red band (`b04`), the first number in the printed
 shape should match `tile_count`.
 
-Each tile has a separate entry on the time axis. In the example below,
-four tiles share the same acquisition time but have different `tile_id` values.
+Each tile has a unique `sample_id`, taken from its STAC item ID, and an
+associated acquisition time. Several tiles can share the same time.
 
 ![Six tiles appear on the time axis. Four were acquired at 10:33:49 UTC on 14 December.](../images/sentinel2-time-axis.svg)
 

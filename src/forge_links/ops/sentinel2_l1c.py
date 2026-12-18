@@ -10,7 +10,7 @@ import pystac
 import xarray as xr
 import zarr
 from eopf4ai.model import Grid
-from eopf4ai.resources import load_packaged_profile
+from eopf4ai.resources import load_packaged_product_profile
 from eopf4ai.store import create_zarr_store, load_cube_profile
 from pyproj import CRS
 from pystac_client import Client
@@ -19,7 +19,7 @@ from zarr.codecs import BloscCodec, BytesCodec
 from forge_links import __version__
 
 CATALOG = "https://stac.core.eopf.eodc.eu"
-PROFILE_VARIABLES = load_packaged_profile("sen2l1c")["variables"]
+PROFILE_VARIABLES = load_packaged_product_profile("sen2l1c")["variables"]
 BANDS = tuple(variable["name"] for variable in PROFILE_VARIABLES)
 
 
@@ -102,10 +102,10 @@ def _timestamp(item: pystac.Item) -> np.datetime64:
     return np.datetime64(value.astimezone(timezone.utc).replace(tzinfo=None), "ns")
 
 
-def add_tile_coordinates(ds: xr.Dataset, item: pystac.Item) -> xr.Dataset:
-    """Add the source item's acquisition time and tile ID to a dataset."""
-    return ds.expand_dims(time=[_timestamp(item)]).assign_coords(
-        tile_id=("time", np.asarray([item.id], dtype=np.dtypes.StringDType()))
+def add_sample_coordinates(ds: xr.Dataset, item: pystac.Item) -> xr.Dataset:
+    """Add the source item's sample ID and acquisition time to a dataset."""
+    return ds.expand_dims(sample_id=[item.id]).assign_coords(
+        time=("sample_id", [_timestamp(item)])
     )
 
 
@@ -138,8 +138,19 @@ def write_cube(
         [timestamp for timestamp, _ in timed_items], dtype="datetime64[ns]"
     )
     items = [item for _, item in timed_items]
+    sample_ids = [item.id for item in items]
+    if any(not isinstance(value, str) or not value for value in sample_ids):
+        raise ValueError("sample_ids must contain nonempty strings")
+    if len(set(sample_ids)) != len(sample_ids):
+        raise ValueError("sample_ids must be unique within the cube")
     Path(output).mkdir(parents=True, exist_ok=False)
-    create_zarr_store(output, "sen2l1c", utm_zone, time_axis=times)
+    create_zarr_store(
+        output,
+        product_profile="sen2l1c",
+        utm_zone=utm_zone,
+        sample_ids=sample_ids,
+        time_axis=times,
+    )
     root = zarr.open_group(output, mode="r+")
     root.attrs.update(
         {
@@ -152,15 +163,15 @@ def write_cube(
     )
     if on_progress is not None:
         on_progress(0, len(items))
-    for index, (item, time) in enumerate(zip(items, times)):
+    for index, item in enumerate(items):
         ds = synthetic_tile(item)
         _check_crs(ds, cube.grid)
         if on_progress is not None:
             on_progress(index, len(items))
-        ds = add_tile_coordinates(ds, item)
-        ds = ds.drop_vars(["spatial_ref"])
+        ds = add_sample_coordinates(ds, item)
+        ds = ds.drop_vars(["spatial_ref", "time", "sample_id"])
         region: dict[str, slice | Literal["auto"]] = {
-            "time": slice(index, index + 1),
+            "sample_id": slice(index, index + 1),
             "x": "auto",
             "y": "auto",
         }
