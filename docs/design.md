@@ -1,53 +1,111 @@
 # Architecture and design
 
-Each Forge-LINKS processor handles a particular data source. It uses an
-EOPF4AI profile to organise the output in the same format as the
-corresponding Forge training data.
+This page describes the intended architecture of Forge-LINKS, the on-demand
+translation layer of EO HyperSphere. The current implementation is an early
+draft: the [Sentinel-2 L1C processor](processors/sentinel-2-l1c.md)
+demonstrates local execution with synthetic pixels. Additional sources,
+transformations and service deployment are planned; see the
+[roadmap](roadmap.md).
 
-## General processing workflow
+## Forge, Forge-LINKS and EOPF4AI
 
-A request specifies an area and a time period. The processor selects
-matching observations and arranges them in a data cube.
+![Forge prepares training samples in advance. Forge-LINKS aims to supply data on demand in the same EOPF4AI format.](images/forge-data-paths.svg)
+
+Forge provides prepared datasets and their specifications. Forge-LINKS aims
+to translate observations from Forge-supported sources on demand, extending
+access beyond the areas and periods covered by those datasets. Both follow
+EOPF4AI conventions for profiles, grids, variables, encoding and metadata.
+
+Forge datasets provide reference outputs for verifying compatibility.
+Comparisons must cover coordinates, values, missing data, quality information
+and metadata; compatibility is not established by the current synthetic
+prototype alone.
+
+## Translation processors
+
+Each translation processor handles a source and an output representation.
+A request identifies the source, area and time period, target representation
+and other processor-specific parameters. The processor discovers and retrieves
+the relevant data, harmonises them to the target grid and writes an EOPF4AI
+cube.
 
 ![A processor selects source data based on the request and uses the EOPF4AI profile to organise the output cube.](images/processing-workflow.svg)
 
-The intended workflow has three steps.
+1. **Discover and retrieve.** Find observations matching the request and
+   access the necessary source products or their relevant portions.
+2. **Translate.** Map observations to the requested spatial
+   representation, preserving missing-data semantics and quality information.
+3. **Write and document.** Produce the cube with coordinates, metadata and
+   provenance linking the result to its inputs, transformations and versions.
 
-1. **Find the data.** Identify source products that cover the requested
-   area and time period.
-2. **Prepare the observations.** Read the measurements and place them on
-   the target grid. Keep track of missing values and quality flags.
-3. **Write the cube.** Store the values with their coordinates, observation
-   times and a record of the source products and transformations.
+Source archives differ in how they expose data. The intended architecture
+separates the common request and output conventions from source-specific
+retrieval. Where a source supports partial or chunk-level reads, processors can
+retrieve only what is needed; other sources may require product-level access,
+request aggregation, caching or intermediate staging. Retrieval strategies
+must account for API limits, storage and transformation costs.
 
-## Components and responsibilities
+### Processor structure and implementation
 
-| Component | Responsibility |
-| --- | --- |
-| Processors | Define inputs and outputs, register each process with [Procodile](https://eo-tools.github.io/eozilla/procodile/) and run the processing steps in order. |
-| Processing functions | Access source data, prepare observations and write the result. |
-| The `eopf4ai` package | Supply the profile and grid definitions and create the empty Zarr store. |
+![Concept for a translation processor built on the xcube ecosystem.](images/translation-processor.svg)
 
-## Integration with EOPF4AI
+Translation processors are designed as deployable Python components. The
+current prototype uses Pydantic input and output models and a
+[Procodile](https://eo-tools.github.io/eozilla/procodile/) registry to expose
+its process; processing functions handle source discovery and cube creation.
+The `eopf4ai` package supplies the profile and grid definitions and creates
+the output store.
 
-A data cube groups observations by location and time. The EOPF4AI profile
-defines which variables the cube contains, what their values mean and how
-to store them. Forge-LINKS uses these definitions when it fills the cube.
+A possible implementation for additional processors uses the xcube datastore
+abstractions, including xcube-eopf and xarray-eopf for EOPF Zarr access, and
+xcube-resampling for spatial harmonisation. HEALPix-aware
+processing is an intended extension. Xarray, Dask and Zarr v3 support lazy
+array processing and storage; generated cubes are intended for consumption by
+PyTorch- and TorchGeo-compatible data loaders. These components describe the
+proposed stack, not functionality already delivered by the prototype.
 
-For example, zero can be a valid measurement. The profile defines how to
-mark missing data so that software can distinguish it from a measured zero.
+Processors are intended to be distributed as standard Python packages with
+documentation, automated tests, static checks and reproducible Pixi
+environments. Security scanning and container build verification are planned
+as the delivery pipeline matures.
 
-The goal is for the same reader to open a prepared Forge dataset and an
-on-demand cube for the same product. The [roadmap](roadmap.md#compare-with-forge-and-bench)
-describes how to check this.
+## Output representations and traceability
 
-## Remote processing
+The target architecture supports both regional UTM and global HEALPix output
+variants, using the Forge transformation conventions. Each representation must
+preserve the meaning of the source observations, including nodata, quality
+flags and metadata. Comparisons will use appropriate tolerances for continuous
+data and agreement measures for categorical data; the grids are not expected
+to be geometrically identical.
 
-Processing currently runs locally and returns a file path. Access to the
-result requires access to the same filesystem.
+Processor specifications and outputs are intended to record source products,
+processing parameters, grid and resampling choices, software versions and
+other provenance needed to reproduce a result. For HEALPix, this includes the
+level and mapping parameters. The current prototype records a limited set of
+source and processing metadata and does not yet implement these complete
+traceability or cross-representation checks.
 
-A future [service interface](roadmap.md#provide-a-service-interface)
-would let clients submit jobs, check their status and retrieve the
-result remotely through OGC API – Processes.
+## Packaging and service interface
 
-![A remote client submits a job and checks its status through OGC API – Processes. The processor reads the source data and writes an EOPF4AI cube.](images/proposed-service.svg)
+![Processors packaged as EO Application Packages are orchestrated and published through OGC API – Processes for client access.](images/proposed-service.svg)
+
+Each processor is intended to be delivered as an
+[Earth Observation Application Package](https://docs.ogc.org/bp/20-089r1.html)
+(EOAP), combining a container image with its workflow and execution
+configuration. EOAPs make processors portable across compatible platforms and
+workflow orchestrators. A specification package should describe supported
+sources, assumptions, inputs, outputs, metadata mappings, parameters and
+versions, together with execution and verification material.
+
+An [OGC API – Processes](https://ogcapi.ogc.org/processes/) service is planned
+to expose processor descriptions, accept requests, report job status and make
+results available. Its service contract will also describe errors and how
+execution identifiers and provenance are communicated. A reference API
+wrapper and example calls are intended to demonstrate discovery, invocation,
+status monitoring and result retrieval. Components from the
+[eozilla suite](https://eo-tools.github.io/eozilla/) are planned for
+implementation and demonstration; the packages and service contracts are
+intended to remain usable on other compliant platforms.
+
+The current processor runs locally and returns a path on the local filesystem.
+An EOAP, remote processing service and reference wrapper are not yet provided.
