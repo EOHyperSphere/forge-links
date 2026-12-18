@@ -30,7 +30,8 @@ The prototype uses **synthetic pixel values** to test the cube layout
 without reading satellite imagery.
 
 The prototype supports regional UTM grids. Support for the global HEALPix
-grid is a future goal.
+grid is a future goal. See [Getting started](getting-started.md) to set up
+the project and try the processor.
 
 See [Architecture and design](design.md) for the full connector and service
 concept, the [processor guide](processors/sentinel-2-l1c.md) for the example
