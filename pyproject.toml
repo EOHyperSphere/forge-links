@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forge-links"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Draft EO HyperSphere translation processors"
 requires-python = ">=3.13,<3.14"
 dependencies = [
@@ -15,7 +15,7 @@ dependencies = [
   "dask[array]",
   "pystac-client>=0.8,<1",
   "pyproj>=3.7,<4",
-  "eopf4ai-editable>=0.1.0.dev0",
+  "eopf4ai-editable>=0.1.0",
   "procodile>=0.4,<0.5",
   "pydantic>=2,<3",
 ]

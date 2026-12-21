@@ -7678,7 +7678,7 @@ packages:
   - zarr>=3,<4
   - pytest>=8 ; extra == 'test'
   - zensical>=0.1.6 ; extra == 'doc'
-  requires_python: '>=3.13'
+  requires_python: '>=3.13,<3.14'
 - pypi: ./
   name: forge-links
   requires_dist:
@@ -7689,7 +7689,7 @@ packages:
   - dask[array]
   - pystac-client>=0.8,<1
   - pyproj>=3.7,<4
-  - eopf4ai-editable>=0.1.0.dev0
+  - eopf4ai-editable>=0.1.0
   - procodile>=0.4,<0.5
   - pydantic>=2,<3
   - pytest>=8 ; extra == 'test'

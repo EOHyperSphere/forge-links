@@ -1,4 +1,4 @@
-## Changes in 0.1.0.dev0 (in progress)
+## Changes in 0.1.0
 
 * Update the Sentinel-2 L1C processor to use the current EOPF4AI product
   profile and sample-based store creation API.
